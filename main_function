@@ -1,0 +1,42 @@
+function main(workbook: ExcelScript.Workbook) {
+
+    const sheet = workbook.getActiveWorksheet();
+    const usedRange = sheet.getUsedRange();
+    const rowCount = usedRange.getRowCount();
+
+    // ===== 手动输入时间 =====
+    const S1 = "00:29.87";
+    const S2 = "00:40.73";
+
+    function parseOffset(offset: string): number {
+        const parts = offset.split(":");
+        const minutes = parseInt(parts[0]);
+        const seconds = parseFloat(parts[1]);
+        return minutes * 60 * 1000 + seconds * 1000;
+    }
+
+    const offset1 = parseOffset(S1);
+    const offset2 = parseOffset(S2);
+
+    // 基准时间 A2
+    const baseTimeString = sheet.getRange("A2").getValue() as string;
+    const baseTime = new Date(baseTimeString).getTime();
+
+    const x1 = baseTime + offset1;
+    const x2 = baseTime + offset2;
+
+    // BD列（第56列）
+    const BD_COLUMN_INDEX = 55;
+
+    for (let i = 2; i <= rowCount; i++) {
+
+        const timeString = sheet.getRange(`A${i}`).getValue() as string;
+        const currentTime = new Date(timeString).getTime();
+
+        if (currentTime >= x1 && currentTime <= x2) {
+            sheet.getRangeByIndexes(i - 1, BD_COLUMN_INDEX, 1, 1).setValue(1);
+        } else {
+            sheet.getRangeByIndexes(i - 1, BD_COLUMN_INDEX, 1, 1).setValue(0);
+        }
+    }
+}
